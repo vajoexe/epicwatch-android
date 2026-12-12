@@ -78,13 +78,21 @@ class MainActivity : ComponentActivity() {
             var games by remember { mutableStateOf<List<FreeGame>>(emptyList()) }
             var loading by remember { mutableStateOf(true) }
             var feedError by remember { mutableStateOf<String?>(null) }
+            var accountName by remember { mutableStateOf(EpicAuthManager.getAccountName(this@MainActivity)) }
 
             fun refreshGames() {
                 scope.launch {
                     loading = true
                     feedError = null
                     val result = withContext(Dispatchers.IO) {
-                        runCatching { EpicStoreApi.getActiveFreeGames() }
+                        runCatching {
+                            val promotions = EpicStoreApi.getActiveFreeGames()
+                            val token = EpicAuthManager.getValidAccessToken(context)
+                            if (token == null) promotions
+                            else EpicStoreApi.filterUnownedPromotions(
+                                promotions, EpicStoreApi.getOwnedCatalogItemIds(token)
+                            )
+                        }
                     }
                     result.onSuccess { games = it }
                         .onFailure { feedError = it.message ?: "Could not load Epic's promotions feed." }
@@ -100,6 +108,19 @@ class MainActivity : ComponentActivity() {
                     WorkScheduler.checkNow(this@MainActivity)
                 } else {
                     status = "Notifications are disabled in Android settings"
+                }
+            }
+
+            val epicLogin = rememberLauncherForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                if (result.resultCode == RESULT_OK) {
+                    accountName = result.data?.getStringExtra("account_name")
+                        ?: EpicAuthManager.getAccountName(this@MainActivity)
+                    prefs.edit().remove("baseline_done").remove("seen_ids").apply()
+                    status = "Epic account connected · syncing your library"
+                    WorkScheduler.checkNow(this@MainActivity)
+                    refreshGames()
                 }
             }
 
@@ -192,6 +213,53 @@ class MainActivity : ComponentActivity() {
                                                     letterSpacing = 1.sp)
                                             }
                                         }
+                                    }
+                                }
+                            }
+                        }
+
+                        item {
+                            Card(
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(containerColor = EpicSurface)
+                            ) {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text("EPIC ACCOUNT", color = EpicMint,
+                                        fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.5.sp)
+                                    Text(
+                                        accountName?.let { "Signed in as $it" }
+                                            ?: "Sign in to check which giveaways you already own.",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                    Button(
+                                        onClick = {
+                                            if (accountName == null) {
+                                                epicLogin.launch(Intent(this@MainActivity, EpicLoginActivity::class.java))
+                                            } else {
+                                                EpicAuthManager.signOut(this@MainActivity)
+                                                accountName = null
+                                                prefs.edit().remove("baseline_done").remove("seen_ids").apply()
+                                                status = "Signed out · sign in to enable ownership filtering"
+                                                refreshGames()
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(14.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (accountName == null) EpicPurple else Color(0xFF34313F),
+                                            contentColor = if (accountName == null) Color(0xFF171329) else Color.White
+                                        )
+                                    ) {
+                                        Text(
+                                            if (accountName == null) "SIGN IN WITH EPIC" else "DISCONNECT EPIC ACCOUNT",
+                                            fontWeight = FontWeight.Bold,
+                                            letterSpacing = 0.8.sp
+                                        )
                                     }
                                 }
                             }
@@ -306,9 +374,9 @@ class MainActivity : ComponentActivity() {
                                 Card(colors = CardDefaults.cardColors(containerColor = EpicSurface)) {
                                     Column(Modifier.fillMaxWidth().padding(20.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text("Nothing free at this moment",
+                                        Text(if (accountName != null) "You own all current giveaways" else "Nothing free at this moment",
                                             fontWeight = FontWeight.SemiBold)
-                                        Text("We'll keep checking in the background.",
+                                        Text(if (accountName != null) "No new games to notify you about right now." else "Sign in to filter out games already in your library.",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
@@ -358,7 +426,7 @@ class MainActivity : ComponentActivity() {
 
                         item {
                             Text(
-                                "Checks are scheduled every 15 minutes at minimum; Android may delay them to save battery. Claiming is completed on Epic's official store page.",
+                                "Checks are scheduled every 15 minutes at minimum; Android may delay them to save battery. Sign in to exclude owned games. Claiming is completed on Epic's official store page.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall
                             )
