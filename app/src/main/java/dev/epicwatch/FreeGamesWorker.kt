@@ -9,11 +9,16 @@ import kotlinx.coroutines.withContext
 class FreeGamesWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            val games = EpicStoreApi.getActiveFreeGames()
+            // Without an account we cannot know which offers are already owned.
+            val accessToken = EpicAuthManager.getValidAccessToken(applicationContext)
+                ?: return@withContext Result.success()
+            val promotions = EpicStoreApi.getActiveFreeGames()
+            // Never interpret an unavailable or partial library as an empty library.
+            val ownedIds = EpicStoreApi.getOwnedCatalogItemIds(accessToken)
+            val games = EpicStoreApi.filterUnownedPromotions(promotions, ownedIds)
+
             val prefs = applicationContext.getSharedPreferences("epicwatch", Context.MODE_PRIVATE)
             val seen = prefs.getStringSet("seen_ids", emptySet())?.toMutableSet() ?: mutableSetOf()
-
-            // First successful poll establishes a quiet baseline.
             if (!prefs.getBoolean("baseline_done", false)) {
                 seen.addAll(games.map { it.id })
                 prefs.edit().putStringSet("seen_ids", seen)
@@ -21,7 +26,8 @@ class FreeGamesWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 return@withContext Result.success()
             }
 
-            games.filter { it.id !in seen }.forEach { GameNotifications.show(applicationContext, it) }
+            games.filter { it.id !in seen }
+                .forEach { GameNotifications.show(applicationContext, it) }
             seen.addAll(games.map { it.id })
             prefs.edit().putStringSet("seen_ids", seen.toList().takeLast(300).toSet()).apply()
             Result.success()
