@@ -80,7 +80,7 @@ object GameNotifications {
         val request = Request.Builder().url(url).build()
         http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) return null
-            response.body?.byteStream()?.use(BitmapFactory::decodeStream)
+            response.body?.byteStream()?.use { stream -> BitmapFactory.decodeStream(stream) }
         }
     }.getOrNull()
 }
