@@ -35,6 +35,41 @@ class EpicStoreApiTest {
         assertNull(games.single().imageUrl)
     }
 
+
+    @Test
+    fun parsesCatalogItemIdsFromLibraryRecords() {
+        val payload = """
+            {
+              "records": [
+                {"catalogItemId": "owned-one"},
+                {"metadata": {"catalogItemId": "owned-two"}},
+                {"id": "not-a-catalog-id"}
+              ],
+              "responseMetadata": {"nextCursor": null}
+            }
+        """.trimIndent()
+
+        assertEquals(setOf("owned-one", "owned-two"), EpicStoreApi.parseOwnedCatalogItemIds(payload))
+    }
+
+    @Test
+    fun filtersOnlyGamesAlreadyInTheLibrary() {
+        val promotions = listOf(
+            FreeGame("owned-id", "Owned", "owned", null, null),
+            FreeGame("new-id", "New", "new", null, null)
+        )
+
+        assertEquals(
+            listOf("new-id"),
+            EpicStoreApi.filterUnownedPromotions(promotions, setOf("owned-id")).map { it.id }
+        )
+    }
+
+    @Test
+    fun malformedLibraryResponseDoesNotInventOwnership() {
+        assertEquals(emptySet<String>(), EpicStoreApi.parseOwnedCatalogItemIds("{}"))
+    }
+
     private val fixture = """
         {
           "data": {
