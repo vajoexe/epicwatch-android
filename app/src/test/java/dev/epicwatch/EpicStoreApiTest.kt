@@ -1,0 +1,109 @@
+package dev.epicwatch
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.Instant
+
+class EpicStoreApiTest {
+    private val now = Instant.parse("2026-01-15T12:00:00Z")
+
+    @Test
+    fun includesOnlyCurrentlyActiveFreePromotions() {
+        val games = EpicStoreApi.parseActiveFreeGames(fixture, now)
+
+        assertEquals(listOf("active-game"), games.map { it.id })
+        assertEquals("A Free Game", games.single().title)
+        assertEquals("a-free-game", games.single().slug)
+        assertEquals("https://cdn.example.test/cover.jpg", games.single().imageUrl)
+        assertEquals("2026-01-15T20:00:00Z", games.single().endDate)
+    }
+
+    @Test
+    fun returnsEmptyListForUnexpectedFeedShape() {
+        assertEquals(emptyList<FreeGame>(), EpicStoreApi.parseActiveFreeGames("{}", now))
+    }
+
+    @Test
+    fun ignoresNonHttpsArtwork() {
+        val payload = fixture.replace(
+            "https://cdn.example.test/cover.jpg",
+            "http://cdn.example.test/cover.jpg"
+        )
+        val games = EpicStoreApi.parseActiveFreeGames(payload, now)
+
+        assertNull(games.single().imageUrl)
+    }
+
+    private val fixture = """
+        {
+          "data": {
+            "Catalog": {
+              "searchStore": {
+                "elements": [
+                  {
+                    "id": "active-game",
+                    "title": "A Free Game",
+                    "catalogNs": {"mappings": [{"pageSlug": "a-free-game"}]},
+                    "keyImages": [
+                      {"type": "DieselGameBoxTall", "url": "https://cdn.example.test/cover.jpg"}
+                    ],
+                    "promotions": {
+                      "promotionalOffers": [{
+                        "promotionalOffers": [{
+                          "startDate": "2026-01-15T10:00:00Z",
+                          "endDate": "2026-01-15T20:00:00Z",
+                          "discountSetting": {"discountPercentage": 0}
+                        }]
+                      }]
+                    }
+                  },
+                  {
+                    "id": "expired-game",
+                    "title": "Expired Game",
+                    "productSlug": "expired-game",
+                    "promotions": {
+                      "promotionalOffers": [{
+                        "promotionalOffers": [{
+                          "startDate": "2026-01-15T08:00:00Z",
+                          "endDate": "2026-01-15T11:00:00Z",
+                          "discountSetting": {"discountPercentage": 0}
+                        }]
+                      }]
+                    }
+                  },
+                  {
+                    "id": "upcoming-game",
+                    "title": "Upcoming Game",
+                    "productSlug": "upcoming-game",
+                    "promotions": {
+                      "promotionalOffers": [{
+                        "promotionalOffers": [{
+                          "startDate": "2026-01-15T13:00:00Z",
+                          "endDate": "2026-01-15T22:00:00Z",
+                          "discountSetting": {"discountPercentage": 0}
+                        }]
+                      }]
+                    }
+                  },
+                  {
+                    "id": "discounted-game",
+                    "title": "Not Free",
+                    "productSlug": "not-free",
+                    "promotions": {
+                      "promotionalOffers": [{
+                        "promotionalOffers": [{
+                          "startDate": "2026-01-15T10:00:00Z",
+                          "endDate": "2026-01-15T20:00:00Z",
+                          "discountSetting": {"discountPercentage": 25}
+                        }]
+                      }]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+    """.trimIndent()
+}
