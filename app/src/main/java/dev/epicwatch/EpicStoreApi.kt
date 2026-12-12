@@ -1,45 +1,83 @@
 package dev.epicwatch
 
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.time.Instant
 
-/**
- * Thin client for Epic's public storefront promotions feed.
- *
- * The endpoint is not a documented public API, so parsing is deliberately defensive:
- * missing or malformed catalog entries are skipped rather than failing the whole poll.
- */
+/** Epic storefront promotions and authenticated library API client. */
 object EpicStoreApi {
     private val client = OkHttpClient()
     private const val FEED =
         "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions" +
         "?locale=en-US&country=SK&allowCountries=SK"
+    private const val LIBRARY =
+        "https://library-service.live.use1a.on.epicgames.com/library/api/public/items"
 
     fun getActiveFreeGames(): List<FreeGame> {
-        val request = Request.Builder()
-            .url(FEED)
-            .header("User-Agent", "EpicWatch-Android/0.2")
-            .build()
-
+        val request = Request.Builder().url(FEED)
+            .header("User-Agent", "EpicWatch-Android/0.3").build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) {
-                error("Epic storefront returned HTTP ${response.code}")
-            }
+            if (!response.isSuccessful) error("Epic storefront returned HTTP ${response.code}")
             val body = response.body?.string() ?: error("Epic returned an empty response")
             return parseActiveFreeGames(body, Instant.now())
         }
     }
 
-    internal fun parseActiveFreeGames(payload: String, now: Instant): List<FreeGame> {
-        val elements = JSONObject(payload)
-            .optJSONObject("data")
-            ?.optJSONObject("Catalog")
-            ?.optJSONObject("searchStore")
-            ?.optJSONArray("elements")
-            ?: return emptyList()
+    /** Fetches every library page. Any failed page fails the whole sync; partial libraries are unsafe. */
+    fun getOwnedCatalogItemIds(accessToken: String): Set<String> {
+        require(accessToken.isNotBlank()) { "Epic account is not authenticated." }
+        val owned = linkedSetOf<String>()
+        val visitedCursors = mutableSetOf<String>()
+        var cursor: String? = null
+        do {
+            val url = LIBRARY.toHttpUrl().newBuilder()
+                .addQueryParameter("includeMetadata", "true")
+                .apply { cursor?.let { addQueryParameter("cursor", it) } }
+                .build()
+            val request = Request.Builder().url(url)
+                .header("Authorization", "Bearer $accessToken")
+                .header("User-Agent", "UELauncher/14.0.8-22004686")
+                .header("Accept", "application/json").get().build()
+            val payload = client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) error("Epic library request failed (HTTP ${response.code}).")
+                response.body?.string() ?: error("Epic returned an empty library response.")
+            }
+            val json = JSONObject(payload)
+            owned.addAll(parseOwnedCatalogItemIds(payload))
+            val next = json.optJSONObject("responseMetadata")?.optString("nextCursor")
+                ?.takeIf { it.isNotBlank() && it != "null" }
+            if (next != null && !visitedCursors.add(next)) {
+                error("Epic library pagination returned a repeated cursor.")
+            }
+            cursor = next
+        } while (cursor != null)
+        return owned
+    }
 
+    internal fun filterUnownedPromotions(
+        promotions: List<FreeGame>,
+        ownedCatalogItemIds: Set<String>
+    ): List<FreeGame> = promotions.filterNot { it.id in ownedCatalogItemIds }
+
+    internal fun parseOwnedCatalogItemIds(payload: String): Set<String> {
+        val records = JSONObject(payload).optJSONArray("records") ?: return emptySet()
+        val ids = linkedSetOf<String>()
+        for (index in 0 until records.length()) {
+            val record = records.optJSONObject(index) ?: continue
+            record.optString("catalogItemId")
+                .takeIf { it.isNotBlank() && it != "null" }?.let(ids::add)
+            record.optJSONObject("metadata")?.optString("catalogItemId")
+                ?.takeIf { it.isNotBlank() && it != "null" }?.let(ids::add)
+        }
+        return ids
+    }
+
+    internal fun parseActiveFreeGames(payload: String, now: Instant): List<FreeGame> {
+        val elements = JSONObject(payload).optJSONObject("data")
+            ?.optJSONObject("Catalog")?.optJSONObject("searchStore")?.optJSONArray("elements")
+            ?: return emptyList()
         val result = mutableListOf<FreeGame>()
         for (index in 0 until elements.length()) {
             val item = elements.optJSONObject(index) ?: continue
@@ -47,38 +85,21 @@ object EpicStoreApi {
             val slug = findProductSlug(item) ?: continue
             val title = item.optString("title").ifBlank { "Free Epic game" }
             val id = item.optString("id").ifBlank { slug }
-
-            result += FreeGame(
-                id = id,
-                title = title,
-                slug = slug,
-                imageUrl = findCoverUrl(item),
-                endDate = activeEnd
-            )
+            result += FreeGame(id, title, slug, findCoverUrl(item), activeEnd)
         }
         return result.distinctBy { it.id }
     }
 
     private fun findActiveFreeOfferEnd(item: JSONObject, now: Instant): String? {
-        val groups = item.optJSONObject("promotions")
-            ?.optJSONArray("promotionalOffers") ?: return null
-
+        val groups = item.optJSONObject("promotions")?.optJSONArray("promotionalOffers") ?: return null
         for (groupIndex in 0 until groups.length()) {
-            val offers = groups.optJSONObject(groupIndex)
-                ?.optJSONArray("promotionalOffers") ?: continue
+            val offers = groups.optJSONObject(groupIndex)?.optJSONArray("promotionalOffers") ?: continue
             for (offerIndex in 0 until offers.length()) {
                 val offer = offers.optJSONObject(offerIndex) ?: continue
-                val discount = offer.optJSONObject("discountSetting")
-                    ?.optInt("discountPercentage", -1) ?: -1
+                val discount = offer.optJSONObject("discountSetting")?.optInt("discountPercentage", -1) ?: -1
                 if (discount != 0) continue
-
-                val start = runCatching {
-                    Instant.parse(offer.optString("startDate"))
-                }.getOrNull() ?: continue
-                val end = runCatching {
-                    Instant.parse(offer.optString("endDate"))
-                }.getOrNull() ?: continue
-
+                val start = runCatching { Instant.parse(offer.optString("startDate")) }.getOrNull() ?: continue
+                val end = runCatching { Instant.parse(offer.optString("endDate")) }.getOrNull() ?: continue
                 if (!now.isBefore(start) && now.isBefore(end)) return end.toString()
             }
         }
@@ -89,8 +110,7 @@ object EpicStoreApi {
         val mappings = item.optJSONObject("catalogNs")?.optJSONArray("mappings")
         if (mappings != null) {
             for (index in 0 until mappings.length()) {
-                val slug = mappings.optJSONObject(index)
-                    ?.optString("pageSlug")
+                val slug = mappings.optJSONObject(index)?.optString("pageSlug")
                     ?.takeIf { it.isNotBlank() && it != "null" }
                 if (slug != null) return slug
             }
@@ -100,8 +120,7 @@ object EpicStoreApi {
 
     private fun findCoverUrl(item: JSONObject): String? {
         val images = item.optJSONArray("keyImages") ?: return null
-        val preferredTypes = listOf("DieselGameBoxTall", "OfferImageWide", "Thumbnail")
-        for (type in preferredTypes) {
+        for (type in listOf("DieselGameBoxTall", "OfferImageWide", "Thumbnail")) {
             for (index in 0 until images.length()) {
                 val image = images.optJSONObject(index) ?: continue
                 if (image.optString("type") == type) {
