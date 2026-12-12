@@ -17,6 +17,7 @@ class EpicStoreApiTest {
         assertEquals("a-free-game", games.single().slug)
         assertEquals("https://cdn.example.test/cover.jpg", games.single().imageUrl)
         assertEquals("2026-01-15T20:00:00Z", games.single().endDate)
+        assertEquals(setOf("active-catalog-item"), games.single().catalogItemIds)
     }
 
     @Test
@@ -35,7 +36,6 @@ class EpicStoreApiTest {
         assertNull(games.single().imageUrl)
     }
 
-
     @Test
     fun parsesCatalogItemIdsFromLibraryRecords() {
         val payload = """
@@ -50,6 +50,29 @@ class EpicStoreApiTest {
         """.trimIndent()
 
         assertEquals(setOf("owned-one", "owned-two"), EpicStoreApi.parseOwnedCatalogItemIds(payload))
+    }
+
+    @Test
+    fun filtersByOfferProductIdRatherThanStorefrontOfferId() {
+        val promotions = listOf(
+            FreeGame(
+                id = "offer-id-for-deluxe-giveaway",
+                title = "Skull and Bones Deluxe Edition",
+                slug = "skull-and-bones",
+                imageUrl = null,
+                endDate = null,
+                catalogItemIds = setOf("base-catalog-id", "deluxe-catalog-id")
+            ),
+            FreeGame("new-offer", "New", "new", null, null, setOf("new-catalog-id"))
+        )
+
+        assertEquals(
+            listOf("new-offer"),
+            EpicStoreApi.filterUnownedPromotions(
+                promotions,
+                setOf("deluxe-catalog-id")
+            ).map { it.id }
+        )
     }
 
     @Test
@@ -77,8 +100,9 @@ class EpicStoreApiTest {
               "searchStore": {
                 "elements": [
                   {
-                    "id": "active-game",
+                    "id": "active-game-offer",
                     "title": "A Free Game",
+                    "items": [{"id": "active-catalog-item"}],
                     "catalogNs": {"mappings": [{"pageSlug": "a-free-game"}]},
                     "keyImages": [
                       {"type": "DieselGameBoxTall", "url": "https://cdn.example.test/cover.jpg"}
