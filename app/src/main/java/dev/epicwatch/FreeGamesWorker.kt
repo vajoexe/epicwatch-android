@@ -23,7 +23,7 @@ class FreeGamesWorker(context: Context, params: WorkerParameters) : CoroutineWor
 
             games.filter { it.id !in seen }.forEach { GameNotifications.show(applicationContext, it) }
             seen.addAll(games.map { it.id })
-            prefs.edit().putStringSet("seen_ids", seen.takeLast(300).toSet()).apply()
+            prefs.edit().putStringSet("seen_ids", seen.toList().takeLast(300).toSet()).apply()
             Result.success()
         } catch (_: Exception) {
             Result.retry()
