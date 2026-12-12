@@ -3,7 +3,7 @@ name: Android CI
 on: [push, pull_request, workflow_dispatch]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,10 +27,24 @@ jobs:
       - name: Unit tests and debug build
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
-      - name: Upload debug APK
+      - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: epicwatch-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish rolling Latest Build release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          body: |
+            Automatically updated APK from the latest successful build on main.
+
+            This is a rolling development build, not a versioned stable release.
+          files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: false
