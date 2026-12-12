@@ -17,7 +17,7 @@ object EpicStoreApi {
 
     fun getActiveFreeGames(): List<FreeGame> {
         val request = Request.Builder().url(FEED)
-            .header("User-Agent", "EpicWatch-Android/0.3").build()
+            .header("User-Agent", "EpicWatch-Android/0.4").build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) error("Epic storefront returned HTTP ${response.code}")
             val body = response.body?.string() ?: error("Epic returned an empty response")
@@ -56,10 +56,16 @@ object EpicStoreApi {
         return owned
     }
 
+    /**
+     * The storefront element's top-level id is an offer id, not necessarily a
+     * library catalogItemId. Compare the actual item IDs contained in the offer.
+     */
     internal fun filterUnownedPromotions(
         promotions: List<FreeGame>,
         ownedCatalogItemIds: Set<String>
-    ): List<FreeGame> = promotions.filterNot { it.id in ownedCatalogItemIds }
+    ): List<FreeGame> = promotions.filterNot { game ->
+        game.catalogItemIds.any(ownedCatalogItemIds::contains)
+    }
 
     internal fun parseOwnedCatalogItemIds(payload: String): Set<String> {
         val records = JSONObject(payload).optJSONArray("records") ?: return emptySet()
@@ -84,10 +90,35 @@ object EpicStoreApi {
             val activeEnd = findActiveFreeOfferEnd(item, now) ?: continue
             val slug = findProductSlug(item) ?: continue
             val title = item.optString("title").ifBlank { "Free Epic game" }
-            val id = item.optString("id").ifBlank { slug }
-            result += FreeGame(id, title, slug, findCoverUrl(item), activeEnd)
+            val offerId = item.optString("id").ifBlank { slug }
+            result += FreeGame(
+                offerId, title, slug, findCoverUrl(item), activeEnd,
+                findCatalogItemIds(item)
+            )
         }
         return result.distinctBy { it.id }
+    }
+
+    /**
+     * Epic's promotion feed has an offer-level id and an items[] array containing
+     * the actual catalog products. Keep every item for bundles/editions. The
+     * offer id is only a fallback for older/unusual feed records with no items.
+     */
+    private fun findCatalogItemIds(offer: JSONObject): Set<String> {
+        val ids = linkedSetOf<String>()
+        val items = offer.optJSONArray("items")
+        if (items != null) {
+            for (index in 0 until items.length()) {
+                val product = items.optJSONObject(index) ?: continue
+                product.optString("id")
+                    .takeIf { it.isNotBlank() && it != "null" }?.let(ids::add)
+            }
+        }
+        if (ids.isEmpty()) {
+            offer.optString("id")
+                .takeIf { it.isNotBlank() && it != "null" }?.let(ids::add)
+        }
+        return ids
     }
 
     private fun findActiveFreeOfferEnd(item: JSONObject, now: Instant): String? {
