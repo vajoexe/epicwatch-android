@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">EpicWatch</title>
+  <desc id="desc">A clean violet game tile with a lightning bolt and a cyan watch indicator.</desc>
+  <defs>
+    <linearGradient id="tile" x1="72" y1="56" x2="440" y2="456" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#292044"/>
+      <stop offset="1" stop-color="#171329"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="176" y1="112" x2="346" y2="398" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E3DEFF"/>
+      <stop offset="1" stop-color="#9B83FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#tile)"/>
+  <rect x="104" y="104" width="304" height="304" rx="76" fill="none" stroke="#7665B9" stroke-opacity=".72" stroke-width="18"/>
+  <path d="M281 116 174 278h75l-12 118 101-164h-75l18-116Z" fill="url(#bolt)"/>
+  <circle cx="386" cy="126" r="31" fill="#66E3D0" stroke="#171329" stroke-width="14"/>
+</svg>
