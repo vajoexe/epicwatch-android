@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
@@ -20,47 +21,66 @@ object GameNotifications {
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL, "Epic free games", NotificationManager.IMPORTANCE_DEFAULT
-            ).apply { description = "New free-game giveaway notifications" }
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+                CHANNEL,
+                "Epic free games",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "New free-game giveaway notifications"
+            }
+            context.getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
         }
     }
 
     fun show(context: Context, game: FreeGame) {
         createChannel(context)
-        val open = Intent(Intent.ACTION_VIEW, Uri.parse(game.storeUrl))
+        val storeIntent = Intent(Intent.ACTION_VIEW, Uri.parse(game.storeUrl))
         val contentIntent = PendingIntent.getActivity(
-            context, game.id.hashCode(), open,
+            context,
+            game.id.hashCode(),
+            storeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+
         val builder = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_notify_sync)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Free on Epic: ${game.title}")
-            .setContentText("A new giveaway is available. Tap to open the store page.")
+            .setContentText("Your next free game is waiting.")
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .addAction(android.R.drawable.ic_menu_view, "Claim", contentIntent)
+            .addAction(
+                android.R.drawable.ic_menu_view,
+                "Claim on Epic",
+                contentIntent
+            )
 
-        val bitmap = game.imageUrl?.let(::downloadCover)
-        if (bitmap != null) {
-            builder.setLargeIcon(bitmap)
-                .setStyle(NotificationCompat.BigPictureStyle().bigPicture(bitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?)
-                    .setSummaryText("Available free on the Epic Games Store"))
+        val cover = game.imageUrl?.let(::downloadCover)
+        if (cover != null) {
+            builder
+                .setLargeIcon(cover)
+                .setStyle(
+                    NotificationCompat.BigPictureStyle()
+                        .bigPicture(cover)
+                        .bigLargeIcon(null as Bitmap?)
+                        .setSummaryText("Open the Epic Store to claim this giveaway.")
+                )
         }
+
         try {
-            NotificationManagerCompat.from(context).notify(game.id.hashCode(), builder.build())
+            NotificationManagerCompat.from(context)
+                .notify(game.id.hashCode(), builder.build())
         } catch (_: SecurityException) {
-            // Android 13+: user has not granted notification permission.
+            // Android 13+: notifications are unavailable until permission is granted.
         }
     }
 
-    private fun downloadCover(url: String): android.graphics.Bitmap? = runCatching {
+    private fun downloadCover(url: String): Bitmap? = runCatching {
+        if (!url.startsWith("https://")) return null
         val request = Request.Builder().url(url).build()
         http.newCall(request).execute().use { response ->
             if (!response.isSuccessful) return null
-            response.body?.byteStream()?.use { BitmapFactory.decodeStream(it) }
+            response.body?.byteStream()?.use(BitmapFactory::decodeStream)
         }
     }.getOrNull()
 }
