@@ -12,7 +12,7 @@ class EpicStoreApiTest {
     fun includesOnlyCurrentlyActiveFreePromotions() {
         val games = EpicStoreApi.parseActiveFreeGames(fixture, now)
 
-        assertEquals(listOf("active-game"), games.map { it.id })
+        assertEquals(listOf("active-game-offer"), games.map { it.id })
         assertEquals("A Free Game", games.single().title)
         assertEquals("a-free-game", games.single().slug)
         assertEquals("https://cdn.example.test/cover.jpg", games.single().imageUrl)
