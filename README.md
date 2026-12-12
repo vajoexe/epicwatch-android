@@ -11,7 +11,7 @@ A native Android app that watches Epic Games Store giveaways for Slovakia and fi
 - Encrypts the Epic refresh token with an Android Keystore AES-GCM key.
 - Reads Epic's public storefront promotions feed for **Slovakia (SK)**.
 - Retrieves the signed-in account's library from Epic's library service, including every cursor page.
-- Compares promotion catalog item IDs with owned catalog item IDs and excludes owned games.
+- Compares the catalog product IDs inside each storefront offer with owned library catalog item IDs. It does not confuse the storefront offer ID with a catalog item ID, and checks every product in bundle offers.
 - Checks in the background with WorkManager (15-minute minimum interval).
 - Shows newly available, unowned giveaways as rich notifications with cover artwork.
 - Provides a live in-app list of currently free, unowned games.
@@ -42,11 +42,11 @@ GitHub Actions runs on pushes and pull requests targeting `main`. It sets up Jav
 
 - Epic's promotions and library endpoints are undocumented service APIs and may change without notice.
 - The library response is paginated; a failed page causes the whole check to fail rather than treating a partial library as complete.
+- The ownership filter compares catalog item IDs exposed by the storefront offer and library response. Epic may represent some editions or bundles through related catalog products that are not directly listed in the promotion payload; those cases may need a deeper catalog ownership lookup.
 - Without a signed-in Epic account, EpicWatch displays promotions but does not send notifications, because it cannot safely determine ownership.
 - WorkManager's 15-minute interval is a minimum, not a punctuality guarantee. Android battery management can defer jobs.
 - Android 13+ requires notification permission.
 - The first successful account-aware poll silently records currently active unowned giveaways, avoiding a burst of old notifications.
-- Some library records may represent editions, add-ons, or products whose catalog IDs differ from the promotion's catalog ID. Those cases may require additional catalog mapping.
 - CI verifies compilation and unit tests, but physical-device testing is still required, especially for Epic's login flow and library response.
 
 ## Storefront feed
