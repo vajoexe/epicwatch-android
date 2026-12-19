@@ -170,7 +170,7 @@ class MainActivity : ComponentActivity() {
                                 Column {
                                     Text("EPICWATCH", fontSize = 22.sp,
                                         fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-                                    Text("GIVEAWAY RADAR", fontSize = 10.sp,
+                                    Text("FREE GAME TRACKER", fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         letterSpacing = 2.sp)
                                 }
@@ -183,41 +183,11 @@ class MainActivity : ComponentActivity() {
                         }
 
                         item {
-                            Card(
-                                shape = RoundedCornerShape(26.dp),
-                                colors = CardDefaults.cardColors(containerColor = EpicSurface)
-                            ) {
-                                Box(
-                                    Modifier.fillMaxWidth()
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(Color(0xFF292542), Color(0xFF191B26))
-                                            )
-                                        )
-                                        .padding(22.dp)
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Text("YOUR NEXT\nFREE GAME.", fontSize = 30.sp,
-                                            lineHeight = 34.sp, fontWeight = FontWeight.Black)
-                                        Text(
-                                            "We'll keep an eye on Epic's weekly giveaways and let you know when something new drops.",
-                                            color = Color(0xFFC9C5D8),
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Box(
-                                                Modifier.clip(CircleShape)
-                                                    .background(Color(0xFF34304F))
-                                                    .padding(horizontal = 11.dp, vertical = 6.dp)
-                                            ) {
-                                                Text("SLOVAKIA · SK", color = EpicPurple,
-                                                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                                    letterSpacing = 1.sp)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                            Text(
+                                "Worldwide Epic Games giveaways",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
 
                         item {
