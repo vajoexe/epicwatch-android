@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">EpicWatch</title>
+  <desc id="desc">A minimal outlined eye with a circular iris, drawn in a dark purple to dark blue gradient on black.</desc>
+  <defs>
+    <linearGradient id="trace" x1="72" y1="76" x2="440" y2="436" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#54206f"/>
+      <stop offset="1" stop-color="#172b70"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#000000"/>
+  <g fill="none" stroke="url(#trace)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 256C111 166 180 121 256 121s145 45 198 135" stroke-width="15"/>
+    <path d="M58 256c53 90 122 135 198 135s145-45 198-135" stroke-width="15"/>
+    <circle cx="256" cy="256" r="67" stroke-width="14"/>
+  </g>
+</svg>
