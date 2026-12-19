@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }
-            var status by remember { mutableStateOf("Watching the Slovakia storefront") }
+            var status by remember { mutableStateOf("Monitoring Epic giveaways worldwide") }
             var games by remember { mutableStateOf<List<FreeGame>>(emptyList()) }
             var loading by remember { mutableStateOf(true) }
             var feedError by remember { mutableStateOf<String?>(null) }
@@ -89,8 +89,10 @@ class MainActivity : ComponentActivity() {
                             val promotions = EpicStoreApi.getActiveFreeGames()
                             val token = EpicAuthManager.getValidAccessToken(context)
                             if (token == null) promotions
-                            else EpicStoreApi.filterUnownedPromotions(
-                                promotions, EpicStoreApi.getOwnedCatalogItemIds(token)
+                            else EpicStoreApi.filterOwnedGames(
+                                promotions,
+                                EpicStoreApi.getOwnedCatalogItemIds(token),
+                                EpicStoreApi.getOwnedCatalogTitles(token)
                             )
                         }
                     }
