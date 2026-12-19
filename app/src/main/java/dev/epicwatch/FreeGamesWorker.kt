@@ -15,7 +15,8 @@ class FreeGamesWorker(context: Context, params: WorkerParameters) : CoroutineWor
             val promotions = EpicStoreApi.getActiveFreeGames()
             // Never interpret an unavailable or partial library as an empty library.
             val ownedIds = EpicStoreApi.getOwnedCatalogItemIds(accessToken)
-            val games = EpicStoreApi.filterUnownedPromotions(promotions, ownedIds)
+            val ownedTitles = EpicStoreApi.getOwnedCatalogTitles(accessToken)
+            val games = EpicStoreApi.filterOwnedGames(promotions, ownedIds, ownedTitles)
 
             val prefs = applicationContext.getSharedPreferences("epicwatch", Context.MODE_PRIVATE)
             val seen = prefs.getStringSet("seen_ids", emptySet())?.toMutableSet() ?: mutableSetOf()
