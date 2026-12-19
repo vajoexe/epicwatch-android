@@ -56,6 +56,34 @@ object EpicStoreApi {
         return owned
     }
 
+    fun getOwnedCatalogTitles(accessToken: String): Set<String> {
+        require(accessToken.isNotBlank()) { "Epic account is not authenticated." }
+        val titles = linkedSetOf<String>()
+        val visited = mutableSetOf<String>()
+        var cursor: String? = null
+        do {
+            val url = LIBRARY.toHttpUrl().newBuilder()
+                .addQueryParameter("includeMetadata", "true")
+                .apply { cursor?.let { addQueryParameter("cursor", it) } }.build()
+            val request = Request.Builder().url(url)
+                .header("Authorization", "Bearer $accessToken")
+                .header("User-Agent", "UELauncher/14.0.8-22004686")
+                .header("Accept", "application/json").get().build()
+            val payload = client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) error("Epic library request failed (HTTP ${response.code}).")
+                response.body?.string() ?: error("Epic returned an empty library response.")
+            }
+            val json = JSONObject(payload)
+            if (!json.has("records")) error("Epic returned an incomplete library page.")
+            titles.addAll(parseOwnedCatalogTitles(payload))
+            val next = json.optJSONObject("responseMetadata")?.optString("nextCursor")
+                ?.takeIf { it.isNotBlank() && it != "null" }
+            if (next != null && !visited.add(next)) error("Epic library pagination returned a repeated cursor.")
+            cursor = next
+        } while (cursor != null)
+        return titles
+    }
+
     /**
      * The storefront element's top-level id is an offer id, not necessarily a
      * library catalogItemId. Compare the actual item IDs contained in the offer.
