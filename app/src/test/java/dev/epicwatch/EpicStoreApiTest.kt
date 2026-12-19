@@ -89,6 +89,39 @@ class EpicStoreApiTest {
     }
 
     @Test
+    fun parsesAndNormalizesOwnedLibraryTitles() {
+        val payload = """
+            {
+              "records": [
+                {"title": "Hades II"},
+                {"metadata": {"title": "Control Ultimate Edition"}}
+              ]
+            }
+        """.trimIndent()
+        assertEquals(
+            setOf("hades ii", "control ultimate edition"),
+            EpicStoreApi.parseOwnedCatalogTitles(payload)
+        )
+    }
+
+    @Test
+    fun filtersOwnedGamesByNormalizedTitleIncludingEditionSuffixes() {
+        val promotions = listOf(
+            FreeGame("owned", "Control", "control", null, null),
+            FreeGame("new", "Hades II", "hades-2", null, null),
+            FreeGame("other", "Alan Wake 2", "alan-wake-2", null, null)
+        )
+        assertEquals(
+            listOf("other"),
+            EpicStoreApi.filterOwnedGames(
+                promotions,
+                emptySet(),
+                setOf(" CONTROL ULTIMATE EDITION ", "hades-ii")
+            ).map { it.id }
+        )
+    }
+
+    @Test
     fun malformedLibraryResponseDoesNotInventOwnership() {
         assertEquals(emptySet<String>(), EpicStoreApi.parseOwnedCatalogItemIds("{}"))
     }
