@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">EpicWatch</title>
-  <desc id="desc">A clean violet game tile with a lightning bolt and a cyan watch indicator.</desc>
+  <desc id="desc">An outlined eye and circular iris revealed through a black mask over a purple gradient.</desc>
   <defs>
-    <linearGradient id="tile" x1="72" y1="56" x2="440" y2="456" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#292044"/>
-      <stop offset="1" stop-color="#171329"/>
-    </linearGradient>
-    <linearGradient id="bolt" x1="176" y1="112" x2="346" y2="398" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#E3DEFF"/>
-      <stop offset="1" stop-color="#9B83FF"/>
-    </linearGradient>
+    <radialGradient id="underlay" cx="8%" cy="8%" r="105%">
+      <stop offset="0" stop-color="#F08ACF"/>
+      <stop offset=".18" stop-color="#A64CC4"/>
+      <stop offset=".52" stop-color="#542B83"/>
+      <stop offset="1" stop-color="#21142F"/>
+    </radialGradient>
+    <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="white"/>
+      <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M58 256C111 196 180 166 256 166s145 30 198 90" stroke-width="15"/>
+        <path d="M58 256c53 60 122 90 198 90s145-30 198-90" stroke-width="15"/>
+        <circle cx="256" cy="256" r="90" stroke-width="14"/>
+      </g>
+    </mask>
   </defs>
-  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#tile)"/>
-  <rect x="104" y="104" width="304" height="304" rx="76" fill="none" stroke="#7665B9" stroke-opacity=".72" stroke-width="18"/>
-  <path d="M281 116 174 278h75l-12 118 101-164h-75l18-116Z" fill="url(#bolt)"/>
-  <circle cx="386" cy="126" r="31" fill="#66E3D0" stroke="#171329" stroke-width="14"/>
+  <rect width="512" height="512" fill="url(#underlay)"/>
+  <rect width="512" height="512" fill="#000000" mask="url(#cutouts)"/>
 </svg>
