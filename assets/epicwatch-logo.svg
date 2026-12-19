@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">EpicWatch</title>
-  <desc id="desc">An outlined eye and circular iris revealed through a black mask over a purple gradient.</desc>
+  <desc id="desc">A bold outlined eye and circular iris revealed through a black mask over a high-contrast purple gradient.</desc>
   <defs>
     <radialGradient id="underlay" cx="8%" cy="8%" r="105%">
-      <stop offset="0" stop-color="#F08ACF"/>
-      <stop offset=".18" stop-color="#A64CC4"/>
-      <stop offset=".52" stop-color="#542B83"/>
-      <stop offset="1" stop-color="#21142F"/>
+      <stop offset="0" stop-color="#FF9BEF"/>
+      <stop offset=".18" stop-color="#C34DEB"/>
+      <stop offset=".52" stop-color="#48206F"/>
+      <stop offset="1" stop-color="#160D24"/>
     </radialGradient>
     <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
       <rect width="512" height="512" fill="white"/>
       <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M58 256C111 196 180 166 256 166s145 30 198 90" stroke-width="15"/>
-        <path d="M58 256c53 60 122 90 198 90s145-30 198-90" stroke-width="15"/>
-        <circle cx="256" cy="256" r="90" stroke-width="14"/>
+        <path d="M58 256C111 196 180 166 256 166s145 30 198 90" stroke-width="22"/>
+        <path d="M58 256c53 60 122 90 198 90s145-30 198-90" stroke-width="22"/>
+        <circle cx="256" cy="256" r="90" stroke-width="20"/>
       </g>
     </mask>
   </defs>
