@@ -11,7 +11,7 @@ object EpicStoreApi {
     private val client = OkHttpClient()
     private const val FEED =
         "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions" +
-        "?locale=en-US&country=SK&allowCountries=SK"
+        "?locale=en-US"
     private const val LIBRARY =
         "https://library-service.live.use1a.on.epicgames.com/library/api/public/items"
 
@@ -78,6 +78,42 @@ object EpicStoreApi {
                 ?.takeIf { it.isNotBlank() && it != "null" }?.let(ids::add)
         }
         return ids
+    }
+
+    /** Extract human-readable library names as a fallback when catalog IDs differ by edition. */
+    internal fun parseOwnedCatalogTitles(payload: String): Set<String> {
+        val records = JSONObject(payload).optJSONArray("records") ?: return emptySet()
+        val titles = linkedSetOf<String>()
+        for (index in 0 until records.length()) {
+            val record = records.optJSONObject(index) ?: continue
+            val metadata = record.optJSONObject("metadata")
+            listOf(
+                record.optString("title"),
+                record.optString("appName"),
+                metadata?.optString("title").orEmpty(),
+                metadata?.optString("appName").orEmpty()
+            ).map(::normalizeGameTitle).filter { it.isNotBlank() }.forEach(titles::add)
+        }
+        return titles
+    }
+
+    internal fun normalizeGameTitle(title: String): String =
+        title.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .trim().replace(Regex("\\s+"), " ")
+
+    internal fun filterOwnedGames(
+        promotions: List<FreeGame>,
+        ownedCatalogItemIds: Set<String>,
+        ownedTitles: Set<String>
+    ): List<FreeGame> {
+        val byId = promotions.filterNot { game -> game.catalogItemIds.any(ownedCatalogItemIds::contains) }
+        val normalizedOwned = ownedTitles.map(::normalizeGameTitle).filter { it.isNotBlank() }.toSet()
+        return byId.filterNot { game ->
+            val title = normalizeGameTitle(game.title)
+            title.isNotBlank() && normalizedOwned.any { owned ->
+                title == owned || title.startsWith("$owned ") || owned.startsWith("$title ")
+            }
+        }
     }
 
     internal fun parseActiveFreeGames(payload: String, now: Instant): List<FreeGame> {
