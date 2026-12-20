@@ -105,7 +105,7 @@ class EpicStoreApiTest {
     }
 
     @Test
-    fun filtersOwnedGamesByNormalizedTitleIncludingEditionSuffixes() {
+    fun filtersOwnedGamesByExactTitleIgnoringCase() {
         val promotions = listOf(
             FreeGame("owned", "Control", "control", null, null),
             FreeGame("new", "Hades II", "hades-2", null, null),
@@ -116,7 +116,25 @@ class EpicStoreApiTest {
             EpicStoreApi.filterOwnedGames(
                 promotions,
                 emptySet(),
-                setOf(" CONTROL ULTIMATE EDITION ", "hades-ii")
+                setOf("cOnTrOl", "HADES II")
+            ).map { it.id }
+        )
+    }
+
+    @Test
+    fun doesNotTreatEditionSuffixesOrSimilarTitlesAsExactMatches() {
+        val promotions = listOf(
+            FreeGame("base", "Control", "control", null, null),
+            FreeGame("deluxe", "Control Ultimate Edition", "control-ultimate", null, null),
+            FreeGame("numbered", "Control 2", "control-2", null, null),
+            FreeGame("punctuation", "Hades-II", "hades-ii", null, null)
+        )
+        assertEquals(
+            promotions.map { it.id },
+            EpicStoreApi.filterOwnedGames(
+                promotions,
+                emptySet(),
+                setOf("Control Ultimate Edition", "Hades II")
             ).map { it.id }
         )
     }
