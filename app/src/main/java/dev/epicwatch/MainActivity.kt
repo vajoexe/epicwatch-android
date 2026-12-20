@@ -136,17 +136,22 @@ class MainActivity : ComponentActivity() {
                     feedError = null
                     val result = withContext(Dispatchers.IO) {
                         runCatching {
-                            val token = EpicAuthManager.getValidAccessToken(context)
-                                ?: return@runCatching emptyList()
                             val promotions = EpicStoreApi.getActiveFreeGames()
-                            val unowned = EpicStoreApi.filterOwnedGames(
-                                promotions,
-                                EpicStoreApi.getOwnedCatalogItemIds(token),
-                                EpicStoreApi.getOwnedCatalogTitles(token)
-                            )
+                            // Epic sign-in is optional: without it, show every active offer.
+                            // When signed in, add library ownership filtering as a bonus.
+                            val token = EpicAuthManager.getValidAccessToken(context)
+                            val visibleGames = if (token != null) {
+                                EpicStoreApi.filterOwnedGames(
+                                    promotions,
+                                    EpicStoreApi.getOwnedCatalogItemIds(token),
+                                    EpicStoreApi.getOwnedCatalogTitles(token)
+                                )
+                            } else {
+                                promotions
+                            }
                             val alreadyChecked = prefs.getStringSet("seen_ids", emptySet())
                                 ?.toSet().orEmpty()
-                            unowned.filterNot { it.id in alreadyChecked }
+                            visibleGames.filterNot { it.id in alreadyChecked }
                         }
                     }
                     result.onSuccess { games = it }
@@ -233,7 +238,7 @@ class MainActivity : ComponentActivity() {
                                         letterSpacing = 1.5.sp)
                                     Text(
                                         accountName?.let { "Signed in as $it" }
-                                            ?: "Sign in to check which giveaways you already own.",
+                                            ?: "Browse every offer. Sign in to hide games already in your library.",
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodyMedium
                                     )
@@ -245,7 +250,7 @@ class MainActivity : ComponentActivity() {
                                                 EpicAuthManager.signOut(this@MainActivity)
                                                 accountName = null
                                                 prefs.edit().remove("baseline_done").remove("seen_ids").apply()
-                                                status = "Signed out · sign in to enable ownership filtering"
+                                                status = "Signed out · ownership filtering disabled"
                                                 refreshGames()
                                             }
                                         },
@@ -380,10 +385,15 @@ class MainActivity : ComponentActivity() {
                                 Card(colors = CardDefaults.cardColors(containerColor = EpicSurface)) {
                                     Column(Modifier.fillMaxWidth().padding(20.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text(if (accountName != null) "No new giveaways to show" else "Nothing free at this moment",
+                                        Text("No new giveaways to show",
                                             fontWeight = FontWeight.SemiBold)
-                                        Text(if (accountName != null) "Current offers are either already owned or have already been handled by the notification check." else "Sign in to see unclaimed giveaways and filter out games already in your library.",
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(
+                                            if (accountName != null)
+                                                "Current offers are either already owned or have already been handled by the notification check."
+                                            else
+                                                "There are no active offers left to show right now. Sign in to filter out games already in your library.",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
                             }
