@@ -40,6 +40,10 @@ bash ./build.sh
 
 Accept the Android SDK licences when prompted. The script runs unit tests and builds a debug APK at `EpicWatch.apk` in the repository root.
 
+## License
+
+EpicWatch is licensed under the [GNU General Public License v3.0 only](./LICENSE).
+
 ## Notes
 
 Epic's promotions and library endpoints are undocumented and may change. Android may also delay background checks to manage battery usage; the 15-minute WorkManager interval is a minimum, not a schedule guarantee.
