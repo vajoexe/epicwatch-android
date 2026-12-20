@@ -13,7 +13,7 @@ SDK_TOOLS_REVISION="11076708"
 SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 TMP="$TOOLS/tmp"
 
-for cmd in curl unzip tar sha256sum python3; do
+for cmd in curl unzip tar sha256sum python3 find; do
     command -v "$cmd" >/dev/null 2>&1 || {
         printf 'Missing required host utility: %s\n' "$cmd" >&2
         exit 1
