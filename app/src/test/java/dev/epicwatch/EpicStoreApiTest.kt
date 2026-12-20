@@ -89,7 +89,7 @@ class EpicStoreApiTest {
     }
 
     @Test
-    fun parsesAndNormalizesOwnedLibraryTitles() {
+    fun parsesOwnedLibraryTitlesWithoutChangingThem() {
         val payload = """
             {
               "records": [
@@ -99,7 +99,7 @@ class EpicStoreApiTest {
             }
         """.trimIndent()
         assertEquals(
-            setOf("hades ii", "control ultimate edition"),
+            setOf("Hades II", "Control Ultimate Edition"),
             EpicStoreApi.parseOwnedCatalogTitles(payload)
         )
     }
