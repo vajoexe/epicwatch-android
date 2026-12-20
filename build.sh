@@ -81,7 +81,7 @@ fi
 # have replaced sdkmanager behavior and are not needed for this build.
 if [[ ! -x "$SDKMANAGER" ]]; then
     echo "==> Downloading Android command-line tools"
-    SDK_ZIP="https://dl.google.com/android/repository/commandlinetools-linux-$SDK_TOOLS_REVISION_latest.zip"
+    SDK_ZIP="https://dl.google.com/android/repository/commandlinetools-linux-${SDK_TOOLS_REVISION}_latest.zip"
     curl -fL --retry 3 "$SDK_ZIP" -o "$TMP/android-cmdline-tools.zip"
     unzip -tq "$TMP/android-cmdline-tools.zip" >/dev/null
     unzip -q "$TMP/android-cmdline-tools.zip" -d "$TMP/android-tools"
