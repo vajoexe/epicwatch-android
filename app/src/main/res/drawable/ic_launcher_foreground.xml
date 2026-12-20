@@ -4,16 +4,17 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Keep the mark inside the adaptive-icon safe zone to prevent launcher cropping. -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#E88BEF"
-        android:strokeWidth="5"
+        android:strokeWidth="3.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M10,54 C23,36 38,27 54,27 C70,27 85,36 98,54 C85,72 70,81 54,81 C38,81 23,72 10,54 Z" />
+        android:pathData="M27,54 C35,43 44,39 54,39 C64,39 73,43 81,54 C73,65 64,69 54,69 C44,69 35,65 27,54 Z" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#B88BFF"
-        android:strokeWidth="5"
-        android:pathData="M54,32 A22,22 0,1 0,54 76 A22,22 0,1 0,54 32" />
+        android:strokeColor="#A77BFF"
+        android:strokeWidth="3.6"
+        android:pathData="M54,43 A11,11 0,1 0,54 65 A11,11 0,1 0,54 43" />
 </vector>
