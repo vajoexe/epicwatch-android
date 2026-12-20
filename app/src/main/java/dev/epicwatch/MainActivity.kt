@@ -77,23 +77,42 @@ private val EpicMint = Color(0xFF8DE6C5)
 
 @androidx.compose.runtime.Composable
 private fun EpicWatchMark(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.clip(RoundedCornerShape(14.dp)).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+    Canvas(modifier = modifier.clip(RoundedCornerShape(14.dp))) {
         val scale = size.width / 512f
         val corner = androidx.compose.ui.geometry.CornerRadius(64f * scale)
-        drawRoundRect(brush = Brush.radialGradient(listOf(Color(0xFFFF9BEF), Color(0xFFC34DEB), Color(0xFF48206F), Color(0xFF160D24)), center = androidx.compose.ui.geometry.Offset(size.width * 0.08f, size.height * 0.08f), radius = size.width * 0.95f), cornerRadius = corner)
-        drawRoundRect(color = Color.Black, cornerRadius = corner)
+        drawRoundRect(color = Color(0xFF08070D), cornerRadius = corner)
+        val gradient = Brush.linearGradient(
+            colors = listOf(Color(0xFFFF9BEF), Color(0xFFD45AF0), Color(0xFF7950D8), Color(0xFF44308E)),
+            start = androidx.compose.ui.geometry.Offset(size.width * 0.12f, size.height * 0.08f),
+            end = androidx.compose.ui.geometry.Offset(size.width * 0.88f, size.height * 0.92f)
+        )
         val top = Path().apply { moveTo(58f * scale, 256f * scale); cubicTo(111f * scale, 196f * scale, 180f * scale, 166f * scale, 256f * scale, 166f * scale); cubicTo(332f * scale, 166f * scale, 401f * scale, 196f * scale, 454f * scale, 256f * scale) }
         val bottom = Path().apply { moveTo(58f * scale, 256f * scale); cubicTo(111f * scale, 316f * scale, 180f * scale, 346f * scale, 256f * scale, 346f * scale); cubicTo(332f * scale, 346f * scale, 401f * scale, 316f * scale, 454f * scale, 256f * scale) }
         val lineStyle = Stroke(22f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawPath(top, Color.Transparent, style = lineStyle, blendMode = BlendMode.Clear)
-        drawPath(bottom, Color.Transparent, style = lineStyle, blendMode = BlendMode.Clear)
-        drawCircle(Color.Transparent, 90f * scale, androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f), style = Stroke(20f * scale), blendMode = BlendMode.Clear)
+        drawPath(top, brush = gradient, style = lineStyle)
+        drawPath(bottom, brush = gradient, style = lineStyle)
+        drawCircle(
+            brush = gradient,
+            radius = 90f * scale,
+            center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f),
+            style = Stroke(20f * scale)
+        )
     }
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(13, 14, 20)
+        window.navigationBarColor = android.graphics.Color.rgb(13, 14, 20)
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        @Suppress("DEPRECATION")
+        run {
+            window.decorView.systemUiVisibility = 0
+        }
         GameNotifications.createChannel(this)
         val prefs = getSharedPreferences("epicwatch", MODE_PRIVATE)
 
