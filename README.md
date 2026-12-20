@@ -25,14 +25,33 @@ Disconnecting removes the locally stored refresh token and account label. EpicWa
 
 The OAuth client identifier and secret are the public Epic Games Launcher client credentials used by Legendary; they are embedded client credentials, not private credentials belonging to the user.
 
-## Build locally
+## Build locally (Linux x86_64)
 
-1. Install Android Studio and JDK 17.
-2. Open this repository in Android Studio.
-3. Allow Gradle sync to finish.
-4. Run the `app` configuration on an Android 8.0+ device or emulator.
+The repository includes a self-contained build bootstrap. You do **not** need Android Studio, a system-wide Java switch, a preinstalled Gradle, or a writable system Android SDK.
 
-The project uses Android Gradle Plugin 8.13.2, Kotlin 2.2.21, Gradle 8.13, and Android SDK 36.
+Install the small host utilities if they are not already present:
+
+- `curl`
+- `unzip`
+- `tar`
+- `sha256sum`
+- `python3`
+
+Then run:
+
+```bash
+bash ./build.sh
+```
+
+On its first run, the script downloads and keeps everything under `.epicwatch-build/` inside this checkout:
+
+- Eclipse Temurin JDK 17 (verified against Adoptium's published SHA-256)
+- Gradle 8.13 (verified against Gradle's published SHA-256)
+- Android command-line tools, Android SDK Platform 36, and Build Tools 35.0.0
+
+The script asks you to accept Google's Android SDK licenses on the first run, installs the required SDK packages, runs JVM unit tests, builds the debug APK, and copies it to **`EpicWatch.apk`** in the repository root. Later builds reuse the downloaded toolchain and Gradle dependency cache.
+
+The script temporarily points Gradle at its project-local SDK and restores any existing `local.properties` when it exits. It does not use sudo or modify system Java/Android SDK installations. Delete `.epicwatch-build/` if you want to remove the downloaded toolchain and start fresh.
 
 ## Continuous integration
 
