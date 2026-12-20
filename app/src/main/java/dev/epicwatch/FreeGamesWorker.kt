@@ -9,14 +9,18 @@ import kotlinx.coroutines.withContext
 class FreeGamesWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            // Without an account we cannot know which offers are already owned.
-            val accessToken = EpicAuthManager.getValidAccessToken(applicationContext)
-                ?: return@withContext Result.success()
             val promotions = EpicStoreApi.getActiveFreeGames()
-            // Never interpret an unavailable or partial library as an empty library.
-            val ownedIds = EpicStoreApi.getOwnedCatalogItemIds(accessToken)
-            val ownedTitles = EpicStoreApi.getOwnedCatalogTitles(accessToken)
-            val games = EpicStoreApi.filterOwnedGames(promotions, ownedIds, ownedTitles)
+
+            // Account login is optional. Without a token, notify for every active offer.
+            // With a token, ownership filtering prevents notifications for games in the library.
+            val accessToken = EpicAuthManager.getValidAccessToken(applicationContext)
+            val games = if (accessToken != null) {
+                val ownedIds = EpicStoreApi.getOwnedCatalogItemIds(accessToken)
+                val ownedTitles = EpicStoreApi.getOwnedCatalogTitles(accessToken)
+                EpicStoreApi.filterOwnedGames(promotions, ownedIds, ownedTitles)
+            } else {
+                promotions
+            }
 
             val prefs = applicationContext.getSharedPreferences("epicwatch", Context.MODE_PRIVATE)
             val seen = prefs.getStringSet("seen_ids", emptySet())?.toMutableSet() ?: mutableSetOf()
