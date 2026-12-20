@@ -9,7 +9,7 @@
       <stop offset="1" stop-color="#160D24"/>
     </radialGradient>
     <clipPath id="rounded-square">
-      <rect width="512" height="512" rx="64"/>
+      <rect x="1" y="1" width="510" height="510" rx="64"/>
     </clipPath>
     <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
       <rect width="512" height="512" fill="white"/>
