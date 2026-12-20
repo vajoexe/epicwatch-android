@@ -15,9 +15,10 @@ class FreeGamesWorker(context: Context, params: WorkerParameters) : CoroutineWor
             // With a token, ownership filtering prevents notifications for games in the library.
             val accessToken = EpicAuthManager.getValidAccessToken(applicationContext)
             val games = if (accessToken != null) {
-                val ownedIds = EpicStoreApi.getOwnedCatalogItemIds(accessToken)
-                val ownedTitles = EpicStoreApi.getOwnedCatalogTitles(accessToken)
-                EpicStoreApi.filterOwnedGames(promotions, ownedIds, ownedTitles)
+                val library = EpicStoreApi.getOwnedLibrary(accessToken)
+                EpicStoreApi.filterOwnedGames(
+                    promotions, library.catalogItemIds, library.titles
+                )
             } else {
                 promotions
             }
