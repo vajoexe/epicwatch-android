@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -354,9 +355,9 @@ class MainActivity : ComponentActivity() {
                                 Card(colors = CardDefaults.cardColors(containerColor = EpicSurface)) {
                                     Column(Modifier.fillMaxWidth().padding(20.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text(if (accountName != null) "You own all current giveaways" else "Nothing free at this moment",
+                                        Text(if (accountName != null) "No new giveaways to show" else "Nothing free at this moment",
                                             fontWeight = FontWeight.SemiBold)
-                                        Text(if (accountName != null) "No new games to notify you about right now." else "Sign in to filter out games already in your library.",
+                                        Text(if (accountName != null) "Current offers are either already owned or have already been handled by the notification check." else "Sign in to see unclaimed giveaways and filter out games already in your library.",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
