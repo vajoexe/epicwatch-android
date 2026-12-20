@@ -1,20 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Keep the mark inside the adaptive-icon safe zone to prevent launcher cropping. -->
+
+    <!-- Same eye geometry and pink-to-purple gradient as EpicWatchMark in the app. -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#E88BEF"
-        android:strokeWidth="3.6"
+        android:strokeWidth="4.64"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M27,54 C35,43 44,39 54,39 C64,39 73,43 81,54 C73,65 64,69 54,69 C44,69 35,65 27,54 Z" />
+        android:pathData="M12.23,54 C23.41,41.34 37.97,35.02 54,35.02 C70.03,35.02 84.59,41.34 95.77,54">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="13"
+                android:startY="9"
+                android:endX="95"
+                android:endY="99">
+                <item android:offset="0" android:color="#FFFF9BEF" />
+                <item android:offset="0.38" android:color="#FFD45AF0" />
+                <item android:offset="0.72" android:color="#FF7950D8" />
+                <item android:offset="1" android:color="#FF44308E" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#A77BFF"
-        android:strokeWidth="3.6"
-        android:pathData="M54,43 A11,11 0,1 0,54 65 A11,11 0,1 0,54 43" />
+        android:strokeWidth="4.64"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12.23,54 C23.41,66.66 37.97,72.98 54,72.98 C70.03,72.98 84.59,66.66 95.77,54">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="13"
+                android:startY="9"
+                android:endX="95"
+                android:endY="99">
+                <item android:offset="0" android:color="#FFFF9BEF" />
+                <item android:offset="0.38" android:color="#FFD45AF0" />
+                <item android:offset="0.72" android:color="#FF7950D8" />
+                <item android:offset="1" android:color="#FF44308E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="4.22"
+        android:pathData="M54,35.02 A18.98,18.98 0,1 0,54 72.98 A18.98,18.98 0,1 0,54 35.02">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="13"
+                android:startY="9"
+                android:endX="95"
+                android:endY="99">
+                <item android:offset="0" android:color="#FFFF9BEF" />
+                <item android:offset="0.38" android:color="#FFD45AF0" />
+                <item android:offset="0.72" android:color="#FF7950D8" />
+                <item android:offset="1" android:color="#FF44308E" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
