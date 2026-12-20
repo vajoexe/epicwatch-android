@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">EpicWatch</title>
-  <desc id="desc">A bold outlined eye and circular iris revealed through a black mask over a high-contrast purple gradient.</desc>
+  <desc id="desc">A bold outlined eye and circular iris revealed through a black mask over a high-contrast purple gradient, with rounded corners.</desc>
   <defs>
     <radialGradient id="underlay" cx="8%" cy="8%" r="105%">
       <stop offset="0" stop-color="#FF9BEF"/>
@@ -8,6 +8,9 @@
       <stop offset=".52" stop-color="#48206F"/>
       <stop offset="1" stop-color="#160D24"/>
     </radialGradient>
+    <clipPath id="rounded-square">
+      <rect width="512" height="512" rx="64"/>
+    </clipPath>
     <mask id="cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
       <rect width="512" height="512" fill="white"/>
       <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
@@ -17,6 +20,8 @@
       </g>
     </mask>
   </defs>
-  <rect width="512" height="512" fill="url(#underlay)"/>
-  <rect width="512" height="512" fill="#000000" mask="url(#cutouts)"/>
+  <g clip-path="url(#rounded-square)">
+    <rect width="512" height="512" fill="url(#underlay)"/>
+    <rect width="512" height="512" fill="#000000" mask="url(#cutouts)"/>
+  </g>
 </svg>
