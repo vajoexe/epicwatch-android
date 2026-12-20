@@ -23,6 +23,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +49,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -64,6 +74,22 @@ private val EpicSurface = Color(0xFF191B26)
 private val EpicPurple = Color(0xFF9B8CFF)
 private val EpicMint = Color(0xFF8DE6C5)
 
+@androidx.compose.runtime.Composable
+private fun EpicWatchMark(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.clip(RoundedCornerShape(14.dp)).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        val scale = size.width / 512f
+        val corner = androidx.compose.ui.geometry.CornerRadius(64f * scale)
+        drawRoundRect(brush = Brush.radialGradient(listOf(Color(0xFFFF9BEF), Color(0xFFC34DEB), Color(0xFF48206F), Color(0xFF160D24)), center = androidx.compose.ui.geometry.Offset(size.width * 0.08f, size.height * 0.08f), radius = size.width * 0.95f), cornerRadius = corner)
+        drawRoundRect(color = Color.Black, cornerRadius = corner)
+        val top = Path().apply { moveTo(58f * scale, 256f * scale); cubicTo(111f * scale, 196f * scale, 180f * scale, 166f * scale, 256f * scale, 166f * scale); cubicTo(332f * scale, 166f * scale, 401f * scale, 196f * scale, 454f * scale, 256f * scale) }
+        val bottom = Path().apply { moveTo(58f * scale, 256f * scale); cubicTo(111f * scale, 316f * scale, 180f * scale, 346f * scale, 256f * scale, 346f * scale); cubicTo(332f * scale, 346f * scale, 401f * scale, 316f * scale, 454f * scale, 256f * scale) }
+        val lineStyle = Stroke(22f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawPath(top, Color.Transparent, style = lineStyle, blendMode = BlendMode.Clear)
+        drawPath(bottom, Color.Transparent, style = lineStyle, blendMode = BlendMode.Clear)
+        drawCircle(Color.Transparent, 90f * scale, androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f), style = Stroke(20f * scale), blendMode = BlendMode.Clear)
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +100,7 @@ class MainActivity : ComponentActivity() {
             val context = LocalContext.current
             val scope = rememberCoroutineScope()
             var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", true)) }
-            var status by remember { mutableStateOf("Monitoring Epic giveaways worldwide") }
+            var status by remember { mutableStateOf("Background checks are scheduled automatically") }
             var games by remember { mutableStateOf<List<FreeGame>>(emptyList()) }
             var loading by remember { mutableStateOf(true) }
             var feedError by remember { mutableStateOf<String?>(null) }
@@ -86,14 +112,17 @@ class MainActivity : ComponentActivity() {
                     feedError = null
                     val result = withContext(Dispatchers.IO) {
                         runCatching {
-                            val promotions = EpicStoreApi.getActiveFreeGames()
                             val token = EpicAuthManager.getValidAccessToken(context)
-                            if (token == null) promotions
-                            else EpicStoreApi.filterOwnedGames(
+                                ?: return@runCatching emptyList()
+                            val promotions = EpicStoreApi.getActiveFreeGames()
+                            val unowned = EpicStoreApi.filterOwnedGames(
                                 promotions,
                                 EpicStoreApi.getOwnedCatalogItemIds(token),
                                 EpicStoreApi.getOwnedCatalogTitles(token)
                             )
+                            val alreadyChecked = prefs.getStringSet("seen_ids", emptySet())
+                                ?.toSet().orEmpty()
+                            unowned.filterNot { it.id in alreadyChecked }
                         }
                     }
                     result.onSuccess { games = it }
@@ -140,7 +169,7 @@ class MainActivity : ComponentActivity() {
                 )
             ) {
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
                     color = EpicBackground
                 ) {
                     LazyColumn(
@@ -152,42 +181,16 @@ class MainActivity : ComponentActivity() {
                     ) {
                         item {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(Color(0xFFB6A9FF), Color(0xFF7162D9))
-                                            )
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("E", color = Color(0xFF171329), fontSize = 25.sp,
-                                        fontWeight = FontWeight.Black)
-                                }
+                                EpicWatchMark(Modifier.size(44.dp))
                                 Spacer(Modifier.width(12.dp))
-                                Column {
-                                    Text("EPICWATCH", fontSize = 22.sp,
-                                        fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-                                    Text("FREE GAME TRACKER", fontSize = 10.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        letterSpacing = 2.sp)
-                                }
+                                Text("EPICWATCH", fontSize = 22.sp,
+                                    fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
                                 Spacer(Modifier.weight(1f))
                                 Box(
                                     Modifier.size(9.dp).clip(CircleShape)
                                         .background(if (enabled) EpicMint else Color.Gray)
                                 )
                             }
-                        }
-
-                        item {
-                            Text(
-                                "Worldwide Epic Games giveaways",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
                         }
 
                         item {
@@ -253,6 +256,11 @@ class MainActivity : ComponentActivity() {
                                                 else "Paused · no background checks",
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 style = MaterialTheme.typography.bodySmall
+                                            )
+                                            Text(
+                                                "Checks run every 15 minutes at minimum; Android may delay them to save battery.",
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                style = MaterialTheme.typography.labelSmall
                                             )
                                         }
                                         Switch(checked = enabled, onCheckedChange = { value ->
@@ -396,13 +404,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        item {
-                            Text(
-                                "Checks are scheduled every 15 minutes at minimum; Android may delay them to save battery. Sign in to exclude owned games. Claiming is completed on Epic's official store page.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
+
                     }
                 }
             }
