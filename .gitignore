@@ -1,0 +1,17 @@
+# Local build environment and downloaded toolchains
+.epicwatch-build/
+
+# Gradle caches and generated outputs
+.gradle/
+**/build/
+
+# Local Android SDK configuration
+local.properties
+
+# Generated APK
+EpicWatch.apk
+EpicWatch.apk.tmp
+
+# IDE files
+.idea/
+*.iml
