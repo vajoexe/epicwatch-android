@@ -391,7 +391,7 @@ class MainActivity : ComponentActivity() {
                                             if (accountName != null)
                                                 "Current offers are either already owned or have already been handled by the notification check."
                                             else
-                                                "There are no active offers left to show right now. Sign in to filter out games already in your library.",
+                                                "Current offers have already been handled by notifications, or there are no active giveaways. Sign in to filter out games already in your library.",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
