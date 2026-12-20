@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./app/src/main/assets/branding/epicwatch-icon.svg" alt="EpicWatch" width="128">
+  <img src="./app/src/main/assets/branding/epicwatch-icon.svg" alt="EpicWatch" width="256">
 
   <h1>EpicWatch</h1>
 
