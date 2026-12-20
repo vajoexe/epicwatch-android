@@ -134,10 +134,9 @@ class MainActivity : ComponentActivity() {
                             // When signed in, add library ownership filtering as a bonus.
                             val token = EpicAuthManager.getValidAccessToken(context)
                             val visibleGames = if (token != null) {
+                                val library = EpicStoreApi.getOwnedLibrary(token)
                                 EpicStoreApi.filterOwnedGames(
-                                    promotions,
-                                    EpicStoreApi.getOwnedCatalogItemIds(token),
-                                    EpicStoreApi.getOwnedCatalogTitles(token)
+                                    promotions, library.catalogItemIds, library.titles
                                 )
                             } else {
                                 promotions
