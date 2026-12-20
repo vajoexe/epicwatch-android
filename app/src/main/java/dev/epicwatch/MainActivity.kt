@@ -65,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -103,15 +105,17 @@ private fun EpicWatchMark(modifier: Modifier = Modifier) {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(13, 14, 20)
-        window.navigationBarColor = android.graphics.Color.rgb(13, 14, 20)
+        // Draw the app background edge-to-edge, behind both system bars.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
         if (Build.VERSION.SDK_INT >= 29) {
             window.isStatusBarContrastEnforced = false
             window.isNavigationBarContrastEnforced = false
         }
-        @Suppress("DEPRECATION")
-        run {
-            window.decorView.systemUiVisibility = 0
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
         GameNotifications.createChannel(this)
         val prefs = getSharedPreferences("epicwatch", MODE_PRIVATE)
@@ -189,11 +193,13 @@ class MainActivity : ComponentActivity() {
                 )
             ) {
                 Surface(
-                    modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+                    modifier = Modifier.fillMaxSize(),
                     color = EpicBackground
                 ) {
+                    // Only the scrollable content observes safe insets. The Surface
+                    // itself remains edge-to-edge, so its background fills system-bar areas.
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(
                             start = 20.dp, top = 28.dp, end = 20.dp, bottom = 32.dp
                         ),
