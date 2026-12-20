@@ -12,3 +12,9 @@ data class FreeGame(
 ) {
     val storeUrl: String get() = "https://store.epicgames.com/p/$slug"
 }
+
+/** A complete Epic library snapshot used for ownership filtering. */
+data class OwnedLibrary(
+    val catalogItemIds: Set<String>,
+    val titles: Set<String>
+)
