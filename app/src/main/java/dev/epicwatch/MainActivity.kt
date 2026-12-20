@@ -416,13 +416,17 @@ class MainActivity : ComponentActivity() {
                                         }
                                         Column(Modifier.fillMaxWidth().padding(16.dp),
                                             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Text(game.title, fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold)
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Text("FREE NOW", color = EpicMint,
-                                                    fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                                                    letterSpacing = 1.sp)
-                                                Spacer(Modifier.weight(1f))
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                            ) {
+                                                Text(
+                                                    game.title,
+                                                    modifier = Modifier.weight(1f),
+                                                    fontSize = 16.sp,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
                                                 Button(
                                                     onClick = {
                                                         val intent = Intent(
@@ -431,8 +435,15 @@ class MainActivity : ComponentActivity() {
                                                         )
                                                         context.startActivity(intent)
                                                     },
-                                                    shape = RoundedCornerShape(12.dp)
-                                                ) { Text("View on Epic") }
+                                                    modifier = Modifier.height(36.dp),
+                                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                                        horizontal = 12.dp,
+                                                        vertical = 0.dp
+                                                    ),
+                                                    shape = RoundedCornerShape(10.dp)
+                                                ) {
+                                                    Text("View on Epic", fontSize = 12.sp)
+                                                }
                                             }
                                         }
                                     }
