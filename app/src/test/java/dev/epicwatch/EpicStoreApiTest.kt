@@ -130,7 +130,7 @@ class EpicStoreApiTest {
             FreeGame("punctuation", "Hades-II", "hades-ii", null, null)
         )
         assertEquals(
-            promotions.map { it.id },
+            listOf("base", "numbered", "punctuation"),
             EpicStoreApi.filterOwnedGames(
                 promotions,
                 emptySet(),
