@@ -48,4 +48,4 @@ EpicWatch is licensed under the [GNU General Public License v3.0 only](./LICENSE
 
 Epic's promotions and library endpoints are undocumented and may change. Android may also delay background checks to manage battery usage; the 15-minute WorkManager interval is a minimum, not a schedule guarantee.
 
-EpicWatch is an independent project and is not affiliated with or endorsed by Epic Games.
+EpicWatch is an independent project and is neither affiliated with nor endorsed by Epic Games.
