@@ -1,7 +1,5 @@
 # EpicWatch
 
-![Android CI](https://github.com/vajoexe/epicwatch-android/actions/workflows/android-ci.yml/badge.svg)
-
 A native Android app that watches Epic Games Store giveaways for Slovakia and filters notifications against your Epic library.
 
 ## What it does
